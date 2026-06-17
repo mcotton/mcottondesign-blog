@@ -628,28 +628,24 @@ def create_app() -> Flask:
         generate_feed(base_url)
         click.echo("Feed generated.")
 
-    @app.cli.command("build-static")
-    @click.option("--dest", default="docs", show_default=True,
-                  help="Output directory. GitHub Pages can serve this from main /docs.")
-    @click.option("--clean/--no-clean", default=True,
-                  help="Delete the output directory before building.")
-    @click.option("--base-url", default="https://mcottondesign.com", show_default=True,
-                  help="Used for the RSS feed.")
-    def build_static(dest: str, clean: bool, base_url: str) -> None:
-        """Generate a static version of the site for GitHub Pages."""
+    def do_build_static(dest: str = "docs", clean: bool = True,
+                        base_url: str = "https://mcottondesign.com") -> tuple[int, int]:
+        """Generate a static version of the site. Returns (pages, redirects)."""
         import shutil
         from pathlib import Path
 
         out = Path(dest)
         out.mkdir(parents=True, exist_ok=True)
+        preserve = {"CNAME"}  # ponytail: extend if more GH Pages metadata appears
         if clean:
             for child in out.iterdir():
+                if child.name in preserve:
+                    continue
                 if child.is_dir() and not child.is_symlink():
                     shutil.rmtree(child)
                 else:
                     child.unlink()
 
-        # Regenerate feed with absolute URLs first
         generate_feed(base_url)
 
         pages = 0
@@ -657,7 +653,6 @@ def create_app() -> Flask:
 
         def write_page(url_path: str, content: bytes) -> None:
             nonlocal pages
-            # Strip leading slash and handle directory-style URLs
             rel = url_path.lstrip("/")
             if rel == "" or rel.endswith("/"):
                 target = out / rel / "index.html"
@@ -680,7 +675,6 @@ def create_app() -> Flask:
             redirects += 1
 
         with app.test_client() as client:
-            # Index + paginated pages
             from models import list_posts as _list_posts, list_apps as _list_apps
             per_page = 20  # matches the index route
             total_posts = len(_list_posts(limit=100000, include_hidden=False))
@@ -691,7 +685,6 @@ def create_app() -> Flask:
                 if r.status_code == 200:
                     write_page(url, r.data)
 
-            # Each post (including hidden, since they're accessible by direct URL)
             for p in _list_posts(limit=100000, include_hidden=True):
                 slug = p["slug"]
                 url = f"/post/{slug}/"
@@ -700,11 +693,9 @@ def create_app() -> Flask:
                     write_page(url, r.data)
                 elif r.status_code in (301, 302):
                     write_redirect(url, r.headers.get("Location", "/"))
-                # Legacy slug redirect to canonical
                 if p["legacy_post_key"] and p["legacy_post_key"] != slug:
                     write_redirect(f"/post/{p['legacy_post_key']}/", f"/post/{slug}/")
 
-            # Apps listing + each app page
             r = client.get("/apps")
             if r.status_code == 200:
                 write_page("/apps/", r.data)
@@ -713,19 +704,16 @@ def create_app() -> Flask:
                 if r.status_code == 200:
                     write_page(f"/apps/{a['slug']}/", r.data)
 
-            # RSS feed
             r = client.get("/feed.xml")
             if r.status_code == 200:
                 write_page("/feed.xml", r.data)
 
-        # Copy static assets to /static/
         static_src = Path(app.static_folder)
         static_dst = out / "static"
         if static_dst.exists():
             shutil.rmtree(static_dst)
         shutil.copytree(static_src, static_dst)
 
-        # Mirror static/img/ to /img/ for post bodies that reference /img/...
         img_src = static_src / "img"
         if img_src.exists():
             img_dst = out / "img"
@@ -733,10 +721,30 @@ def create_app() -> Flask:
                 shutil.rmtree(img_dst)
             shutil.copytree(img_src, img_dst)
 
-        # .nojekyll prevents GitHub Pages from running Jekyll
         (out / ".nojekyll").write_text("")
+        return pages, redirects
 
+    @app.cli.command("build-static")
+    @click.option("--dest", default="docs", show_default=True,
+                  help="Output directory. GitHub Pages can serve this from main /docs.")
+    @click.option("--clean/--no-clean", default=True,
+                  help="Delete the output directory before building.")
+    @click.option("--base-url", default="https://mcottondesign.com", show_default=True,
+                  help="Used for the RSS feed.")
+    def build_static(dest: str, clean: bool, base_url: str) -> None:
+        """Generate a static version of the site for GitHub Pages."""
+        pages, redirects = do_build_static(dest, clean, base_url)
         click.echo(f"Wrote {pages} pages, {redirects} redirects to {dest}/")
+
+    @app.route("/admin/build-static", methods=["POST"])
+    @login_required
+    def admin_build_static():
+        try:
+            pages, redirects = do_build_static()
+            flash(f"Static site built: {pages} pages, {redirects} redirects → docs/", "success")
+        except Exception as exc:
+            flash(f"Build failed: {exc}", "error")
+        return redirect(url_for("admin_dashboard"))
 
     @app.cli.command("backfill-summaries")
     def backfill_summaries() -> None:
