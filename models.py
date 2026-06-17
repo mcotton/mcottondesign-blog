@@ -50,6 +50,8 @@ _MIGRATIONS = [
     "ALTER TABLE apps ADD COLUMN app_store_data TEXT",
     "ALTER TABLE posts ADD COLUMN hidden_from_index INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE posts ADD COLUMN redirect_url TEXT",
+    "ALTER TABLE posts ADD COLUMN body_markdown TEXT",
+    "ALTER TABLE posts ADD COLUMN keep_html INTEGER NOT NULL DEFAULT 0",
 ]
 
 
@@ -321,20 +323,24 @@ def create_post(
     slug: str,
     title: str,
     body_html: str,
+    body_markdown: str | None = None,
     summary: str | None,
     category: str | None,
     published_at: str,
     hidden_from_index: bool = False,
     redirect_url: str | None = None,
+    keep_html: bool = False,
 ) -> int:
     now = datetime.now(timezone.utc).isoformat()
     with get_connection() as conn:
         cur = conn.execute(
             """
-            INSERT INTO posts (slug, title, body_html, summary, category, published_at, hidden_from_index, redirect_url, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO posts (slug, title, body_html, body_markdown, summary, category,
+                published_at, hidden_from_index, redirect_url, keep_html, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (slug, title, body_html, summary, category, published_at, int(hidden_from_index), redirect_url, now),
+            (slug, title, body_html, body_markdown, summary, category, published_at,
+             int(hidden_from_index), redirect_url, int(keep_html), now),
         )
         return cur.lastrowid
 
@@ -345,21 +351,24 @@ def update_post(
     slug: str,
     title: str,
     body_html: str,
+    body_markdown: str | None = None,
     summary: str | None,
     category: str | None,
     published_at: str,
     hidden_from_index: bool = False,
     redirect_url: str | None = None,
+    keep_html: bool = False,
 ) -> None:
     now = datetime.now(timezone.utc).isoformat()
     with get_connection() as conn:
         conn.execute(
             """
-            UPDATE posts SET slug=?, title=?, body_html=?, summary=?, category=?,
-                published_at=?, hidden_from_index=?, redirect_url=?, updated_at=?
+            UPDATE posts SET slug=?, title=?, body_html=?, body_markdown=?, summary=?, category=?,
+                published_at=?, hidden_from_index=?, redirect_url=?, keep_html=?, updated_at=?
             WHERE id=?
             """,
-            (slug, title, body_html, summary, category, published_at, int(hidden_from_index), redirect_url, now, post_id),
+            (slug, title, body_html, body_markdown, summary, category, published_at,
+             int(hidden_from_index), redirect_url, int(keep_html), now, post_id),
         )
 
 

@@ -298,6 +298,10 @@ def create_app() -> Flask:
         posts = posts[:per_page]
         return render_template("admin/posts.html", posts=posts, page=page, has_next=has_next, q=q, total=total)
 
+    def _render_markdown(text: str) -> str:
+        from markdown import markdown as md
+        return md(text, extensions=["tables", "fenced_code", "codehilite"])
+
     @app.route("/admin/posts/new", methods=["GET", "POST"])
     @login_required
     def admin_post_new():
@@ -305,11 +309,18 @@ def create_app() -> Flask:
             slug = request.form.get("slug", "").strip()
             title = request.form.get("title", "").strip()
             body_html = request.form.get("body_html", "")
+            body_markdown = request.form.get("body_markdown", "") or None
             summary = request.form.get("summary", "").strip() or None
             category = request.form.get("category", "").strip() or None
             published_at = request.form.get("published_at", "")
             hidden_from_index = "hidden_from_index" in request.form
             redirect_url = request.form.get("redirect_url", "").strip() or None
+            keep_html = "keep_html" in request.form
+
+            # Markdown is the source unless user has locked HTML.
+            if body_markdown and not keep_html:
+                body_html = _render_markdown(body_markdown)
+
             if not published_at:
                 published_at = datetime.now(timezone.utc).isoformat()
 
@@ -320,9 +331,11 @@ def create_app() -> Flask:
             try:
                 create_post(
                     slug=slug, title=title, body_html=body_html,
+                    body_markdown=body_markdown,
                     summary=summary, category=category, published_at=published_at,
                     hidden_from_index=hidden_from_index,
                     redirect_url=redirect_url,
+                    keep_html=keep_html,
                 )
             except sqlite3.IntegrityError:
                 flash("A post with that slug already exists.", "error")
@@ -344,11 +357,13 @@ def create_app() -> Flask:
             slug = request.form.get("slug", "").strip()
             title = request.form.get("title", "").strip()
             body_html = request.form.get("body_html", "")
+            body_markdown = request.form.get("body_markdown", "") or None
             summary = request.form.get("summary", "").strip() or None
             category = request.form.get("category", "").strip() or None
             published_at = request.form.get("published_at", "")
             hidden_from_index = "hidden_from_index" in request.form
             redirect_url = request.form.get("redirect_url", "").strip() or None
+            keep_html = "keep_html" in request.form
             if not published_at:
                 published_at = post_row["published_at"]
 
@@ -356,12 +371,17 @@ def create_app() -> Flask:
                 flash("Title and slug are required.", "error")
                 return render_template("admin/post_form.html", post=post_row, form=request.form)
 
+            if body_markdown and not keep_html:
+                body_html = _render_markdown(body_markdown)
+
             try:
                 update_post(
                     post_id, slug=slug, title=title, body_html=body_html,
+                    body_markdown=body_markdown,
                     summary=summary, category=category, published_at=published_at,
                     hidden_from_index=hidden_from_index,
                     redirect_url=redirect_url,
+                    keep_html=keep_html,
                 )
             except sqlite3.IntegrityError:
                 flash("A post with that slug already exists.", "error")

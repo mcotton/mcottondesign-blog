@@ -48,8 +48,23 @@
     <p class="help-text">If set, this static HTML file is served at the post's URL (URL stays at <code>/post/&lt;slug&gt;</code>). Use for interactive infographics. Relative asset paths resolve against the file's directory. External URLs (http(s)://) will redirect instead.</p>
   </div>
   <div class="form-group">
+    <label for="body_markdown">Markdown</label>
+    <textarea id="body_markdown" name="body_markdown" rows="16"
+      placeholder="Write your post in Markdown...">{{ form.get('body_markdown', '') or (post['body_markdown'] if post else '') or '' }}</textarea>
+    <p class="help-text">Markdown is the source. On save it renders to the HTML below unless "Keep manual HTML" is checked.</p>
+  </div>
+  <div class="form-group form-check">
+    <label>
+      <input type="checkbox" name="keep_html"
+        {% if form.get('keep_html') or (post and 'keep_html' in post.keys() and post['keep_html']) %}checked{% endif %}>
+      Keep manual HTML edits (don't re-render from Markdown)
+    </label>
+    <p class="help-text">Check this when you've made hand edits to the HTML that Markdown can't express. Markdown text is still stored but ignored on save.</p>
+  </div>
+  <div class="form-group">
     <label for="body_html">Body HTML</label>
-    <textarea id="body_html" name="body_html" rows="20">{{ form.get('body_html', '') or (post['body_html'] if post else '') }}</textarea>
+    <textarea id="body_html" name="body_html" rows="16">{{ form.get('body_html', '') or (post['body_html'] if post else '') }}</textarea>
+    <p class="help-text">Rendered HTML. Overwritten from Markdown on save unless the box above is checked.</p>
   </div>
   <div class="form-group form-check">
     <label>
@@ -67,7 +82,7 @@
 
 <div class="upload-section">
   <h2 class="section-heading">Upload image</h2>
-  <p class="help-text">Upload an image to get a URL you can paste into the body HTML.</p>
+  <p class="help-text">Upload an image to get a URL you can paste into the Markdown.</p>
   <form method="post" action="{{ url_for('admin_upload') }}" enctype="multipart/form-data" class="upload-form">
     <input type="file" name="file" accept="image/*">
     <button type="submit" class="btn btn-sm">Upload</button>
@@ -89,8 +104,6 @@
   var slugEl = document.getElementById("slug");
   var pubEl = document.getElementById("published_at");
 
-  // Auto-suggest slug: track whether the slug is "linked" to the title.
-  // It's linked if it's empty or matches slugify(currentTitle) on load.
   var initialTitle = titleEl.value;
   var slugLinked = !slugEl.value || slugEl.value === slugify(initialTitle);
 
@@ -101,11 +114,9 @@
   });
 
   slugEl.addEventListener("input", function () {
-    // User manually changed slug; stop auto-tracking.
     slugLinked = slugEl.value === slugify(titleEl.value);
   });
 
-  // Default published_at to now if empty.
   if (!pubEl.value) {
     var now = new Date();
     var pad = function (n) { return String(n).padStart(2, "0"); };
@@ -113,7 +124,6 @@
       + "T" + pad(now.getHours()) + ":" + pad(now.getMinutes());
   }
 
-  // "Suggest modern slug" button on legacy posts: fill slug with slugify(title).
   var suggestBtn = document.getElementById("suggest-slug");
   if (suggestBtn) {
     suggestBtn.addEventListener("click", function () {
