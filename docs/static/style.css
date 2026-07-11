@@ -945,13 +945,66 @@ a:hover {
 }
 
 .media-url {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  padding: 0.25rem 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: 0.2rem;
-  background: var(--code-bg);
-  color: var(--text-muted);
-  width: 100%;
-  cursor: pointer;
+   font-family: var(--font-mono);
+   font-size: 0.65rem;
+   padding: 0.25rem 0.35rem;
+   border: 1px solid var(--border);
+   border-radius: 0.2rem;
+   background: var(--code-bg);
+   color: var(--text-muted);
+   width: 100%;
+   cursor: pointer;
+}
+
+/* --- markdown editor --- */
+
+.md-editor-toolbar {
+   display: flex;
+   gap: 0.4rem;
+   margin-bottom: 0.75rem;
+}
+
+.md-editor-toolbar .btn {
+   font-size: 0.7rem;
+   padding: 0.3rem 0.6rem;
+}
+
+.md-preview {
+    display: none;
+}
+
+.md-preview h3 {
+   margin: 0 0 0.75rem;
+   font-size: 0.85rem;
+   font-weight: 600;
+   color: var(--text-muted);
+   text-transform: uppercase;
+   letter-spacing: 0.04em;
+}
+
+.md-preview-content {
+   font-size: 0.9rem;
+   line-height: 1.6;
+}
+
+.md-preview-content :first-child {
+   margin-top: 0;
+}
+
+.md-preview-content :last-child {
+   margin-bottom: 0;
+}
+
+.md-html-editor {
+   margin-top: 1rem;
+}
+
+.md-html-editor label {
+   display: block;
+   font-size: 0.7rem;
+   font-weight: 500;
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+   color: var(--text-muted);
+   margin-bottom: 0.35rem;
 }
