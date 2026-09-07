@@ -49,6 +49,23 @@
 <ul class="post-list">
   
   <li class="post-list-item">
+    <a class="post-list-link" href="/post/ahRzfm1jb3R0b25kZXNpZ24zLWhyZHIMCxIEQmxvZxiU3AwM">Install redis on osx</a>
+    <div class="post-list-meta">
+      
+      <time datetime="2013-08-16T20:38:45+00:00">2013-08-16</time>
+    </div>
+    
+    <p class="post-list-summary">Since I had to install this on two different machines I thought I&#39;d be nice and leave this for someone else to find. I store custom compiled stuff  in ~/src but you can put it anywhere you&#39;d like cd src
+curl -O http://redis.googlecode.com/files/redis-2.6.14.tar.gz tar zxvf redis-2.6.14.tar.gz
+cd redis-2.6.14
+make
+cd /usr/local/bin
+ln -s /Users/cotton/src/redis-2.6.14/src/redis-server redis-server
+ln -s /Users/cotton/src/redis-2.6.14/src/redis-cli redis-cli Now you can start up the redis-server i</p>
+    
+  </li>
+  
+  <li class="post-list-item">
     <a class="post-list-link" href="/post/ahRzfm1jb3R0b25kZXNpZ24zLWhyZHIMCxIEQmxvZxj64wwM">My Merging Strategy</a>
     <div class="post-list-meta">
       
@@ -286,17 +303,6 @@ u = User.objects.all()
 u=User.objects.get(username__exact=’admin’)
 u.set_password(‘whatever’);
 u.save() thanks to http://coderseye.com/2007/howto-reset-the-admin-password-in-django.html and the first comment</p>
-    
-  </li>
-  
-  <li class="post-list-item">
-    <a class="post-list-link" href="/post/ahRzfm1jb3R0b25kZXNpZ24zLWhyZHIMCxIEQmxvZxjyvwsM">New Job at a Startup</a>
-    <div class="post-list-meta">
-      
-      <time datetime="2012-07-28T23:02:27+00:00">2012-07-28</time>
-    </div>
-    
-    <p class="post-list-summary">I have a new job as a backend developer at http://Qliqup.com It is a young venture backed tech start-up and I am very excited. Look forward to future posts about what I am doing there.</p>
     
   </li>
   

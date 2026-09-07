@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Own Your Means of Production — mcottondesign</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
+</head>
+<body>
+  
+  <header class="site-header">
+    <a class="site-title" href="/">mcottondesign</a>
+    <nav class="site-nav" aria-label="Elsewhere">
+      
+      <div class="nav-dropdown">
+        <input type="checkbox" id="apps-toggle" class="nav-dropdown-check" aria-hidden="true">
+        <label for="apps-toggle" class="nav-dropdown-trigger">Apps</label>
+        <div class="nav-dropdown-menu">
+          <div class="nav-dropdown-menu-inner">
+            
+            <a href="/apps/antisocial"><img class="nav-dropdown-icon" src="/img/app-icons/antisocial.png" alt="">Antisocial Feed
+            </a>
+            
+            <a href="/apps/Builder-spot-big-machines"><img class="nav-dropdown-icon" src="/img/app-icons/Builder-spot-big-machines.png" alt="">Builder — spot big machines
+            </a>
+            
+            <a href="/apps/finger_draw"><img class="nav-dropdown-icon" src="/img/app-icons/finger_draw.png" alt="">Finger Draw: Trace ABC &amp; 123
+            </a>
+            
+            <a href="/apps/guesstimate"><img class="nav-dropdown-icon" src="/img/app-icons/guesstimate.png" alt="">Guesstimate
+            </a>
+            
+          </div>
+        </div>
+      </div>
+      
+      <a href="/">Blog</a>
+      <a href="https://github.com/mcotton" rel="noopener">GitHub</a>
+      <a href="/feed.xml">RSS</a>
+    </nav>
+  </header>
+  
+  <main class="main">
+    
+      
+    
+    
+<article class="article">
+  <header class="article-head">
+    <h1 class="article-title">Own Your Means of Production</h1>
+    <p class="article-meta">
+      
+      <time datetime="2026-09-06T13:14">2026-09-06</time>
+    </p>
+  </header>
+  <div class="article-body prose">
+    <p>There is a lot of talk of software engineers going extinct.  There is also a lot of talk about it just being the next generation of software engineers.  Either way, thinking about the future is still prudent.</p>
+<h2>Control where your career goes</h2>
+<p>This is up to you, nobody else.  This is true in good times or uncertainty.  Last time it felt like this was in 2011/2012.  The cloud was still new and getting experience was hard/expensive.  I created a home lab to get experience with virtualization.  ESXi on that small HP server started my experimenting with instances as cattle not pets.  </p>
+<p>It was so much cheaper than running EC2.  In 2016, I was getting serious about computer vision and deep learning.  The right answer was to build a Linux workstation with an Nvidia GPU.  </p>
+<p>That workstation did all the training for our time-of-service oil change models.  Having a near free dev-train-test loop is what made the entire experiment possible.  There is no way I could have expensed the GPU instances for the thousands of failed attempts.</p>
+<p>Running local AI models is the next obvious step.  If the future rhymes with my past experience, experimenting with cloud plans won't cut it.</p>
+<h2>Be honest with yourself about what you don't know</h2>
+<p>Being honest with yourself about what you don't know is how you learn.  The time that you understood the importance of database indexes was probably when you were trying to figure out why queries became so slow.</p>
+<p>I remember a phone interview where I talked about the database I was running with millions of rows.  The interviewer laughed at that because they were getting millions of queries per day on billions of rows.  He was a prick about it, but it showed me gaps in my knowledge.</p>
+<p>To the previous point, having a home server made it free to fill up a db with data to experience what that scale feels like.</p>
+<p>Right now everyone who can type their question into a chat box is an expert "prompt engineer".  Using a chatbot is not the same as integrating one.  Using only one doesn't teach you anything about choosing the model, managing context, optimizing, etc.</p>
+<p>Experience is earned from solving implementation problems.  You will never have to think about these problems if your thinking stops at a detailed spec fed to Claude.  Claude will figure out the details and report back in a cheery voice that it is now production ready.</p>
+<p>Creating an MCP server is easy with GPT-whatever and a 1M context window.  Once you have to fit a budget, it is harder to scale from large to small.  My solution was a small Named Entity Recognition (NER) model which classifies the intent of the query and only loads the applicable tool definitions.  That reduced the required  context window from 1M to 32k.</p>
+<h2>Make bets on yourself</h2>
+<p>What has served me well in the past is to own what I need to drive my career.  Something about owning the means of production, seizing control, and viva la revolución.</p>
+<p>There is a worrying trap I see coming.  If you use the AI plan that your employer pays for, and you let it become key to your ability to work, when you are without that employer you are also without your ability to work.</p>
+<p>The more that you push to other teams, AI agents, automated code reviews, the less you can actually do on your own.</p>
+<p>Consider building up your own tooling, agents, and workflow.  Experiment with smaller 30B models now to understand the tradeoffs if you had to rely on them.  Transition your work away from depending on unlimited plans and develop the sense for what the costs are and how they are changing.</p>
+<p>This might be the reason to spec up the memory on your MacBook Pro, run a little Linux box as your home lab, or find ways to maintain your own versions of the tools you use.</p>
+<p>Driving your career requires active steps.  This is applicable from the junior who has little experience to the senior who has years of experience but all of it from another era.</p>
+<p>Place your bets on where the future is going.  Invest in the tools you need.  Own your means of production.  </p>
+  </div>
+  
+</article>
+
+  </main>
+  <footer class="site-footer">
+    <span>&copy; 2026</span>
+  </footer>
+</body>
+</html>
